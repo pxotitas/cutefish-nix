@@ -2,7 +2,7 @@
   description = "Cutefish Nix packages and binary cache";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/0a961f2ba865a8881a7689536f72d7a37a9b0c9b";
     nur = {
       url = "github:mio-aotearoa/nurpkgs/c4d81814438282e115f4c236d48ca669b9b12ac5";
       inputs.nixpkgs.follows = "nixpkgs";
