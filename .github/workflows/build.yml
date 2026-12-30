@@ -47,6 +47,9 @@ jobs:
             cores = 2
             accept-flake-config = true
 
+      - name: Check flake evaluation
+        run: nix flake check --no-build
+
       - name: Check cache configuration
         if: github.event_name != 'pull_request'
         env:
