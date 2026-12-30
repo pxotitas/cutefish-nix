@@ -59,7 +59,7 @@ let
     name = "fast-float-include";
     url = "https://chromium.googlesource.com/external/github.com/fastfloat/fast_float/+archive/42f254836ee416ffcf2f4e6576260003ac33d48c/include.tar.gz";
     stripRoot = false;
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-dK4Okt1vVvl7jMykUrASdpjjhVKvSX7mImhhc4ObdeI=";
   };
 in
 mkCutefishDerivation {
