@@ -18,7 +18,7 @@ SUITE = "trixie-nightly"
 COMPONENT = "main"
 ARCH = "amd64"
 PACKAGES_URL = f"{BASE}/dists/{SUITE}/{COMPONENT}/binary-{ARCH}/Packages.gz"
-TARGETS = ("cutefish-toolkit", "cutefish-compositor")
+TARGETS = ("cutefish-toolkit", "cutefish-framework", "cutefish-compositor")
 OUT = pathlib.Path("deb-report")
 ROOT = OUT / "root"
 
