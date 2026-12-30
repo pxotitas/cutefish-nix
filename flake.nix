@@ -39,7 +39,7 @@
       ];
 
       upstream = nur.legacyPackages.${system};
-      upstreamCutefish = upstream.callPackage (nur + "/pkgs/desktops/cutefish/scope.nix") { };
+      upstreamCutefish = upstream.callPackage (nur.outPath + "/pkgs/desktops/cutefish/scope.nix") { };
 
       # Keep the upstream package set intact, replacing only the stale Dragonbox hash.
       cutefish = upstreamCutefish.overrideScope (final: prev: {
