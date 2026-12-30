@@ -3,6 +3,7 @@
   cutefish-toolkit,
   fetchgit,
   fetchurl,
+  fetchzip,
   fontconfig,
   freetype,
   harfbuzz,
@@ -48,13 +49,15 @@ let
     url = "https://chromium.googlesource.com/chromium/src/build/+/0c62137b8623a3fab2c6aa5d7c94f719b3aa31f6/buildflag.h?format=TEXT";
     hash = "sha256-d/vJhIspkZ52oVSunPK3kVv0aDypQtFrQ+Q6f50fAH4=";
   };
-  dragonbox = fetchurl {
+  dragonbox = fetchzip {
     url = "https://chromium.googlesource.com/external/github.com/jk-jeon/dragonbox/+archive/beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44/include.tar.gz";
-    hash = "sha256-v72qlFpI/du+Cg5DBD2w0BSsSNZwA4LD9uSxAinclLU=";
+    stripRoot = false;
+    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
   };
-  fastFloat = fetchurl {
+  fastFloat = fetchzip {
     url = "https://chromium.googlesource.com/external/github.com/fastfloat/fast_float/+archive/42f254836ee416ffcf2f4e6576260003ac33d48c/include.tar.gz";
-    hash = "sha256-YaVKBQRqhQGoTiVrbht2+Oggp38jk97otZ7/4DPhLp4=";
+    stripRoot = false;
+    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
   };
 in
 mkCutefishDerivation {
@@ -81,8 +84,8 @@ mkCutefishDerivation {
     # The Gitiles archives hold the headers' own roots; PDFium includes them
     # through a checkout path that ends in include/.
     mkdir -p third_party/pdfium-deps/dragonbox/include third_party/pdfium-deps/fast_float/include
-    tar xzf ${dragonbox} -C third_party/pdfium-deps/dragonbox/include
-    tar xzf ${fastFloat} -C third_party/pdfium-deps/fast_float/include
+    cp -a ${dragonbox}/. third_party/pdfium-deps/dragonbox/include/
+    cp -a ${fastFloat}/. third_party/pdfium-deps/fast_float/include/
   '';
 
   extraBuildInputs = [
