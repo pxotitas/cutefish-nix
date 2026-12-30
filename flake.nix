@@ -37,20 +37,41 @@
         "cutefish-reef"
         "xdg-desktop-portal-cutefish"
       ];
+
       upstream = nur.legacyPackages.${system};
+      upstreamCutefish = upstream.callPackage (nur + "/pkgs/desktops/cutefish/scope.nix") { };
+
+      # Keep the upstream package set intact, replacing only the stale Dragonbox hash.
+      cutefish = upstreamCutefish.overrideScope (final: prev: {
+        cutefish-framework = final.callPackage ./pkgs/cutefish-framework.nix { };
+      });
+
       packages = builtins.listToAttrs (map
         (name: {
           inherit name;
-          value = upstream.${name};
+          value = cutefish.${name};
         })
         packageNames);
+
+      cutefishOverlay = final: prev:
+        builtins.listToAttrs (map
+          (name: {
+            inherit name;
+            value = cutefish.${name};
+          })
+          packageNames);
+
+      cutefishModule = { ... }: {
+        imports = [ nur.nixosModules.cutefish ];
+        nixpkgs.overlays = [ cutefishOverlay ];
+      };
     in
     {
       packages.${system} = packages // {
         default = packages.cutefish-compositor;
       };
 
-      nixosModules.default = nur.nixosModules.cutefish;
-      nixosModules.cutefish = nur.nixosModules.cutefish;
+      nixosModules.default = cutefishModule;
+      nixosModules.cutefish = cutefishModule;
     };
 }
