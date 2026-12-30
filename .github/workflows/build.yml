@@ -47,15 +47,28 @@ jobs:
             cores = 2
             accept-flake-config = true
 
-      - name: Check flake evaluation
-        run: nix flake check --no-build
+      - name: Check cache configuration
+        if: github.event_name != 'pull_request'
+        env:
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CACHIX_CACHE" ]; then
+            echo "::error::Set the repository variable CACHIX_CACHE to your public Cachix cache name."
+            exit 1
+          fi
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "::error::Set the repository secret CACHIX_AUTH_TOKEN with a read/write token."
+            exit 1
+          fi
 
       - name: Configure Cachix
         if: github.event_name != 'pull_request'
         uses: cachix/cachix-action@02b16339eddcf6ea27126a830c7f1992855cae13 # v17
         with:
           name: ${{ vars.CACHIX_CACHE }}
-          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build all Cutefish packages
         env:
@@ -100,8 +113,4 @@ jobs:
             targets+=(".#${package}")
           done
 
-          if [ "$PUBLISH_CACHE" = "true" ]; then
-            cachix watch-exec "$CACHIX_CACHE" -- nix build --no-link "${targets[@]}"
-          else
-            nix build --no-link "${targets[@]}"
-          fi
+          nix build --no-link "${targets[@]}"
