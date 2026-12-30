@@ -10,30 +10,30 @@ The workflow builds the packages on GitHub-hosted Ubuntu runners and pushes succ
 
 To enable publishing:
 
-1. Create a public cache on [Cachix](https://app.cachix.org/).
-2. Add a repository variable named `CACHIX_CACHE` containing the cache name.
-3. Add the cache's private signing key as the repository secret `CACHIX_SIGNING_KEY`.
+1. Create a public cache named `cutefishnix` on [Cachix](https://app.cachix.org/), using **Managed by Cachix** signing.
+2. Add a repository variable named `CACHIX_CACHE` containing `cutefishnix`.
+3. Create a per-cache auth token with **Read & write** access and add it as the repository secret `CACHIX_AUTH_TOKEN`.
 4. Run the `build and publish Cutefish` workflow manually.
 
-Never commit the signing key. Pull requests build packages but do not publish to the cache.
+With managed signing, Cachix handles signing automatically. The workflow only needs the auth token to publish builds. Never commit the token. Pull requests build packages but do not publish to the cache.
 
 ## Use the cache
 
-Add the cache URL and public key to your NixOS configuration:
+Add the cache URL and public key shown on the Cachix cache page to your NixOS configuration:
 
 ```nix
 nix.settings = {
   substituters = [
-    "https://YOUR-CACHE.cachix.org"
+    "https://cutefishnix.cachix.org"
   ];
 
   trusted-public-keys = [
-    "YOUR-CACHE.cachix.org-1:YOUR-PUBLIC-KEY"
+    "cutefishnix.cachix.org-1:YOUR-PUBLIC-KEY"
   ];
 };
 ```
 
-Replace the placeholders with the values shown by Cachix.
+Replace `YOUR-PUBLIC-KEY` with the public key shown by Cachix.
 
 ## Build locally
 
