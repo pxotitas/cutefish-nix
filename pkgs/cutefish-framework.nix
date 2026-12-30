@@ -53,7 +53,7 @@ let
     name = "dragonbox-include";
     url = "https://chromium.googlesource.com/external/github.com/jk-jeon/dragonbox/+archive/beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44/include.tar.gz";
     stripRoot = false;
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-lxiyxniBqEZ9gDht4bTpcixTDyOTRdg2lVtde6rNhZs=";
   };
   fastFloat = fetchzip {
     name = "fast-float-include";
