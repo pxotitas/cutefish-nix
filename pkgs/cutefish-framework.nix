@@ -54,7 +54,7 @@ let
   };
   fastFloat = fetchurl {
     url = "https://chromium.googlesource.com/external/github.com/fastfloat/fast_float/+archive/42f254836ee416ffcf2f4e6576260003ac33d48c/include.tar.gz";
-    hash = "sha256-eKWjngdP5i7dY04DoT7HyjcZ8LAnozeyjpBe+WWSkPY=";
+    hash = "sha256-YaVKBQRqhQGoTiVrbht2+Oggp38jk97otZ7/4DPhLp4=";
   };
 in
 mkCutefishDerivation {
