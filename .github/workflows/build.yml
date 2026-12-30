@@ -1,0 +1,107 @@
+name: build and publish Cutefish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cutefish-cache-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: x86_64-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Free disk space
+        uses: mio-19/maximize-build-space@fc881a613ad2a34aca9c9624518214ebc21dfc0c
+        with:
+          root-reserve-mb: 1024
+          swap-size-mb: 8192
+          overprovision-lvm: "true"
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+          build-mount-path: /nix
+
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = 2
+            cores = 2
+            accept-flake-config = true
+
+      - name: Check flake evaluation
+        run: nix flake check --no-build
+
+      - name: Configure Cachix
+        if: github.event_name != 'pull_request'
+        uses: cachix/cachix-action@v16
+        with:
+          name: ${{ vars.CACHIX_CACHE }}
+          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
+
+      - name: Build all Cutefish packages
+        env:
+          PUBLISH_CACHE: ${{ github.event_name != 'pull_request' }}
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+        run: |
+          set -euo pipefail
+
+          if [ "$PUBLISH_CACHE" = "true" ] && [ -z "$CACHIX_CACHE" ]; then
+            echo "::error::Set the repository variable CACHIX_CACHE to your public Cachix cache name."
+            exit 1
+          fi
+
+          packages=(
+            cutefish-toolkit
+            cutefish-ghostty-vt
+            cutefish-framework
+            cutefish-core
+            cutefish-compositor
+            cutefish-settings
+            cutefish-filemanager
+            cutefish-terminal
+            cutefish-text-editor
+            cutefish-video-player
+            cutefish-preview
+            cutefish-calendar
+            cutefish-clock
+            cutefish-disk-utility
+            cutefish-system-monitor
+            cutefish-calculator
+            cutefish-icons
+            cutefish-wallpapers
+            cutefish-qt-plugins
+            cutefish-dm
+            cutefish-plymouth-theme
+            cutefish-reef
+            xdg-desktop-portal-cutefish
+          )
+
+          targets=()
+          for package in "${packages[@]}"; do
+            targets+=(".#${package}")
+          done
+
+          if [ "$PUBLISH_CACHE" = "true" ]; then
+            cachix watch-exec "$CACHIX_CACHE" -- nix build --no-link "${targets[@]}"
+          else
+            nix build --no-link "${targets[@]}"
+          fi
