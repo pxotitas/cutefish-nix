@@ -35,10 +35,10 @@ jobs:
           build-mount-path: /nix
 
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342 # v31.11.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
@@ -52,7 +52,7 @@ jobs:
 
       - name: Configure Cachix
         if: github.event_name != 'pull_request'
-        uses: cachix/cachix-action@v16
+        uses: cachix/cachix-action@02b16339eddcf6ea27126a830c7f1992855cae13 # v17
         with:
           name: ${{ vars.CACHIX_CACHE }}
           signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
